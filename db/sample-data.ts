@@ -1,0 +1,46 @@
+export const sampleData = {
+  users: [
+    {
+      name: 'Admin',
+      email: 'admin@exobe.africa',
+      password: 'admin123',
+      role: 'admin',
+    },
+    {
+      name: 'Vendor One',
+      email: 'vendor@exobe.africa',
+      password: 'vendor123',
+      role: 'vendor',
+    },
+    {
+      name: 'Customer',
+      email: 'customer@exobe.africa',
+      password: 'customer123',
+      role: 'customer',
+    },
+  ],
+  categories: [
+    { name: 'Electronics', slug: 'electronics', description: 'Latest gadgets and electronic devices', isActive: true },
+    { name: 'Fashion & Apparel', slug: 'fashion-apparel', description: 'Trendy clothing and accessories', isActive: true },
+    { name: 'Home & Garden', slug: 'home-garden', description: 'Everything for your home and garden', isActive: true },
+    { name: 'Sports & Recreation', slug: 'sports-recreation', description: 'Sports equipment and outdoor gear', isActive: true },
+    { name: 'Beauty & Personal Care', slug: 'beauty-personal-care', description: 'Beauty products and personal care items', isActive: true },
+    { name: 'Books & Media', slug: 'books-media', description: 'Books, movies, music and more', isActive: true },
+    { name: 'Health & Wellness', slug: 'health-wellness', description: 'Health products and wellness essentials', isActive: true },
+    { name: 'Automotive', slug: 'automotive', description: 'Car parts, accessories and tools', isActive: true },
+    { name: 'Food & Beverages', slug: 'food-beverages', description: 'Delicious food and refreshing beverages', isActive: true },
+    { name: 'Baby & Kids', slug: 'baby-kids', description: 'Products for babies and children', isActive: true },
+    { name: 'Pet Supplies', slug: 'pet-supplies', description: 'Everything for your furry friends', isActive: true },
+    { name: 'Services', slug: 'services', description: 'Professional services and consultations', isActive: true },
+  ],
+  products: [
+    { name: 'Wireless Bluetooth Headphones', slug: 'wireless-bluetooth-headphones', categorySlug: 'electronics', description: 'Premium wireless headphones with noise cancellation and 30-hour battery life', brand: 'SoundMax', images: ['/images/products/headphones-1.jpg', '/images/products/headphones-2.jpg'], price: 89.99, stock: 50, isFeatured: true, banner: 'banner-headphones.jpg' },
+    { name: 'Smart Watch Pro', slug: 'smart-watch-pro', categorySlug: 'electronics', description: 'Advanced smartwatch with health monitoring, GPS, and waterproof design', brand: 'TechWear', images: ['/images/products/watch-1.jpg', '/images/products/watch-2.jpg'], price: 199.99, stock: 30, isFeatured: true, banner: 'banner-watch.jpg' },
+    { name: 'African Print Maxi Dress', slug: 'african-print-maxi-dress', categorySlug: 'fashion-apparel', description: 'Beautiful Ankara print maxi dress perfect for any occasion', brand: 'AfroChic', images: ['/images/products/dress-1.jpg', '/images/products/dress-2.jpg'], price: 59.99, stock: 20, isFeatured: true, banner: null },
+    { name: 'Leather Crossbody Bag', slug: 'leather-crossbody-bag', categorySlug: 'fashion-apparel', description: 'Handcrafted genuine leather crossbody bag', brand: 'LeatherCraft SA', images: ['/images/products/bag-1.jpg', '/images/products/bag-2.jpg'], price: 79.99, stock: 15, isFeatured: false, banner: null },
+    { name: 'Indoor Plant Collection', slug: 'indoor-plant-collection', categorySlug: 'home-garden', description: 'Set of 3 easy-care indoor plants in decorative pots', brand: 'GreenThumb', images: ['/images/products/plants-1.jpg', '/images/products/plants-2.jpg'], price: 45.99, stock: 25, isFeatured: false, banner: null },
+    { name: 'Yoga Mat Premium', slug: 'yoga-mat-premium', categorySlug: 'sports-recreation', description: 'Extra thick non-slip yoga mat with carrying strap', brand: 'FlexFit', images: ['/images/products/yoga-1.jpg', '/images/products/yoga-2.jpg'], price: 34.99, stock: 40, isFeatured: false, banner: null },
+    { name: 'Natural Shea Butter Set', slug: 'natural-shea-butter-set', categorySlug: 'beauty-personal-care', description: 'Organic shea butter set with essential oils for natural skincare', brand: 'NaturaGlow', images: ['/images/products/shea-1.jpg', '/images/products/shea-2.jpg'], price: 24.99, stock: 35, isFeatured: false, banner: null },
+    { name: 'African Cookbook', slug: 'african-cookbook', categorySlug: 'books-media', description: 'Traditional African recipes passed down through generations', brand: 'Heritage Press', images: ['/images/products/cookbook-1.jpg'], price: 29.99, stock: 100, isFeatured: false, banner: null },
+  ],
+};
