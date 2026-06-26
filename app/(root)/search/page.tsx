@@ -1,32 +1,42 @@
+import Image from "next/image";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { SearchIcon } from "lucide-react";
 import Link from "next/link";
-import { sampleData } from "@/db/sample-data";
+import { prisma } from "@/db/prisma";
 
 const SearchPage = async (props: {
   searchParams?: Promise<{ q?: string; category?: string }>;
 }) => {
   const searchParams = await props.searchParams;
-  const query = searchParams?.q || "";
-  const category = searchParams?.category || "";
+  const query = searchParams?.q?.toLowerCase() || "";
+  const categorySlug = searchParams?.category || "";
 
-  let products = sampleData.products;
+  const [allProducts, categories] = await Promise.all([
+    prisma.product.findMany({
+      include: { category: true, listings: { take: 1, where: { isActive: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.category.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  let products = allProducts;
 
   if (query) {
     products = products.filter(
       (p) =>
-        p.name.toLowerCase().includes(query.toLowerCase()) ||
-        p.description.toLowerCase().includes(query.toLowerCase())
+        p.name.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query)
     );
   }
 
-  if (category) {
-    products = products.filter((p) => p.categorySlug === category);
+  if (categorySlug) {
+    products = products.filter((p) => p.category.slug === categorySlug);
   }
-
-  const categories = sampleData.categories;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -39,7 +49,7 @@ const SearchPage = async (props: {
             <Link
               href="/search"
               className={`block px-3 py-2 rounded-lg text-sm transition-colors ${
-                !category ? "bg-exobe-red/10 text-exobe-red" : "hover:bg-accent"
+                !categorySlug ? "bg-exobe-red/10 text-exobe-red" : "hover:bg-accent"
               }`}
             >
               All Products
@@ -49,7 +59,7 @@ const SearchPage = async (props: {
                 key={cat.slug}
                 href={`/search?category=${cat.slug}`}
                 className={`block px-3 py-2 rounded-lg text-sm transition-colors ${
-                  category === cat.slug
+                  categorySlug === cat.slug
                     ? "bg-exobe-red/10 text-exobe-red"
                     : "hover:bg-accent"
                 }`}
@@ -81,28 +91,44 @@ const SearchPage = async (props: {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {products.map((product) => (
+            {products.map((product) => {
+              const image = product.images?.[0] || null;
+              return (
               <Link key={product.slug} href={`/product/${product.slug}`}>
                 <Card className="hover:shadow-lg transition-all hover:-translate-y-1">
                   <CardHeader className="p-0 items-center">
-                    <div className="w-full h-48 bg-muted rounded-t-lg flex items-center justify-center">
-                      <div className="text-4xl text-muted-foreground/30">
-                        {product.name.charAt(0)}
-                      </div>
+                    <div className="w-full h-48 bg-muted rounded-t-lg relative overflow-hidden">
+                      {image ? (
+                        <Image
+                          src={image}
+                          alt={product.name}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, 400px"
+                          unoptimized
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <div className="text-4xl text-muted-foreground/30">
+                            {product.name.charAt(0)}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </CardHeader>
                   <CardContent className="p-4 space-y-2">
                     <div className="text-xs text-muted-foreground uppercase">
-                      {product.brand}
+                      {product.brand || ""}
                     </div>
                     <h3 className="font-medium line-clamp-2">{product.name}</h3>
                     <p className="text-lg font-bold text-exobe-red">
-                      R{product.price.toFixed(2)}
+                      R{Number(product.listings?.[0]?.price || 0).toFixed(2)}
                     </p>
                   </CardContent>
                 </Card>
               </Link>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

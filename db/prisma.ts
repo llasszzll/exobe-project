@@ -1,6 +1,14 @@
 import { PrismaClient } from './generated/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import pg from 'pg'
 
-const prisma = new PrismaClient().$extends({
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+})
+
+const adapter = new PrismaPg(pool)
+
+const prisma = new PrismaClient({ adapter }).$extends({
   result: {
     vendorProduct: {
       price: {
@@ -41,6 +49,6 @@ const prisma = new PrismaClient().$extends({
       totalRevenue: { needs: {totalRevenue: true}, compute(c) { return c.totalRevenue.toString() } },
     },
   },
-});
+})
 
-export { prisma };
+export { prisma }

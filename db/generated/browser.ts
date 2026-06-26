@@ -83,6 +83,11 @@ export type VendorOrder = Prisma.VendorOrderModel
  */
 export type VendorOrderItem = Prisma.VendorOrderItemModel
 /**
+ * Model BusinessApplication
+ * 
+ */
+export type BusinessApplication = Prisma.BusinessApplicationModel
+/**
  * Model Review
  * 
  */

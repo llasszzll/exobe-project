@@ -1,22 +1,27 @@
-"use client";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { DollarSign, ShoppingBag, Users, Store, Package, TrendingUp } from "lucide-react";
-import dynamic from "next/dynamic";
+import { requireAdmin } from "@/lib/auth-gaurd";
+import { getOrderSummary } from "@/lib/actions/order.actions";
+import { getVendors } from "@/lib/actions/admin.actions";
+import AdminChart from "./chart";
 
-const AdminChart = dynamic(() => import("./chart"), { ssr: false });
+const AdminOverviewPage = async () => {
+  await requireAdmin();
 
-const statsCards = [
-  { title: "Total Revenue", value: formatCurrency(125000), icon: DollarSign, change: "+15.3%" },
-  { title: "Total Orders", value: "342", icon: ShoppingBag, change: "+12.1%" },
-  { title: "Total Users", value: "1,847", icon: Users, change: "+8.4%" },
-  { title: "Total Vendors", value: "48", icon: Store, change: "+5" },
-  { title: "Total Products", value: "156", icon: Package, change: "+18" },
-];
+  const [summary, vendors] = await Promise.all([getOrderSummary(), getVendors()]);
 
-const AdminOverviewPage = () => {
+  const totalRevenue = Number(summary.totalSales._sum.totalPrice ?? 0);
+
+  const statsCards = [
+    { title: "Total Revenue", value: formatCurrency(totalRevenue), icon: DollarSign },
+    { title: "Total Orders", value: String(summary.ordersCount), icon: ShoppingBag },
+    { title: "Total Users", value: String(summary.usersCount), icon: Users },
+    { title: "Total Vendors", value: String(vendors.length), icon: Store },
+    { title: "Total Products", value: String(summary.productsCount), icon: Package },
+  ];
+
   return (
     <div className="space-y-6">
       <div>
@@ -35,7 +40,6 @@ const AdminOverviewPage = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{stat.value}</div>
-                <p className="text-xs text-green-500">{stat.change} from last month</p>
               </CardContent>
             </Card>
           );
@@ -51,7 +55,11 @@ const AdminOverviewPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <AdminChart />
+            {summary.salesData.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-12 text-center">No sales data yet</p>
+            ) : (
+              <AdminChart data={summary.salesData} />
+            )}
           </CardContent>
         </Card>
 
@@ -60,26 +68,32 @@ const AdminOverviewPage = () => {
             <CardTitle>Recent Orders</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Total</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <TableRow key={i}>
-                    <TableCell className="font-medium">#EXO-{2000 + i}</TableCell>
-                    <TableCell>Customer {i}</TableCell>
-                    <TableCell>{formatDateTime(new Date()).dateOnly}</TableCell>
-                    <TableCell>{formatCurrency(Math.random() * 1000 + 100)}</TableCell>
+            {summary.latestSales.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-8 text-center">No orders yet</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Order</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Total</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {summary.latestSales.map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell className="font-medium">
+                        #EXO-{order.id.substring(0, 6).toUpperCase()}
+                      </TableCell>
+                      <TableCell>{order.user?.name ?? "—"}</TableCell>
+                      <TableCell>{formatDateTime(order.createdAt).dateOnly}</TableCell>
+                      <TableCell>{formatCurrency(Number(order.totalPrice))}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
       </div>

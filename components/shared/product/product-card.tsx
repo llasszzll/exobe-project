@@ -1,16 +1,31 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Product } from "@/types";
 
 const ProductCard = ({ product }: { product: Product }) => {
+  const image = product.images?.[0] || null;
   return (
     <Card className="w-full max-w-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-border/50">
       <CardHeader className="p-0 items-center">
         <Link href={`/product/${product.slug}`}>
-          <div className="w-full h-48 bg-muted rounded-t-lg flex items-center justify-center overflow-hidden">
-            <div className="text-4xl text-muted-foreground/30">
-              {product.name.charAt(0)}
-            </div>
+          <div className="w-full h-48 bg-muted rounded-t-lg relative overflow-hidden">
+            {image ? (
+              <Image
+                src={image}
+                alt={product.name}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, 400px"
+                unoptimized
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <div className="text-4xl text-muted-foreground/30">
+                  {product.name.charAt(0)}
+                </div>
+              </div>
+            )}
           </div>
         </Link>
       </CardHeader>

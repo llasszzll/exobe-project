@@ -5,6 +5,7 @@ import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
+  LineController,
   PointElement,
   LineElement,
   Title,
@@ -16,6 +17,7 @@ import {
 ChartJS.register(
   CategoryScale,
   LinearScale,
+  LineController,
   PointElement,
   LineElement,
   Title,
@@ -24,7 +26,7 @@ ChartJS.register(
   Filler
 );
 
-const SalesChart = () => {
+const SalesChart = ({ data }: { data: { date: string; totalSales: number }[] }) => {
   const chartRef = useRef<HTMLCanvasElement>(null);
   const chartInstance = useRef<ChartJS | null>(null);
 
@@ -38,19 +40,16 @@ const SalesChart = () => {
     const ctx = chartRef.current.getContext("2d");
     if (!ctx) return;
 
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const salesData = [12000, 19000, 15000, 22000, 18000, 25000, 21000, 28000, 24000, 30000, 27000, 35000];
-
     const isDark = document.documentElement.classList.contains("dark");
 
     chartInstance.current = new ChartJS(ctx, {
       type: "line",
       data: {
-        labels: months,
+        labels: data.map((d) => d.date),
         datasets: [
           {
             label: "Sales (ZAR)",
-            data: salesData,
+            data: data.map((d) => d.totalSales),
             borderColor: "#DC143C",
             backgroundColor: (ctx) => {
               const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, 400);
@@ -71,9 +70,7 @@ const SalesChart = () => {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: {
-            display: false,
-          },
+          legend: { display: false },
           tooltip: {
             backgroundColor: isDark ? "#1a1a1a" : "#ffffff",
             titleColor: isDark ? "#ffffff" : "#0a0a0a",
@@ -88,12 +85,8 @@ const SalesChart = () => {
         },
         scales: {
           x: {
-            grid: {
-              display: false,
-            },
-            ticks: {
-              color: isDark ? "#666" : "#999",
-            },
+            grid: { display: false },
+            ticks: { color: isDark ? "#666" : "#999" },
           },
           y: {
             grid: {
@@ -113,7 +106,7 @@ const SalesChart = () => {
         chartInstance.current.destroy();
       }
     };
-  }, []);
+  }, [data]);
 
   return (
     <div className="h-[300px]">
