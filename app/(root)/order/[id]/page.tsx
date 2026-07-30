@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDateTime, formatId } from "@/lib/utils";
 import { getOrderById } from "@/lib/actions/order.actions";
 import PayPalWrapper from "@/components/shared/order/paypal-button";
+import StripeWrapper from "@/components/shared/order/stripe-payment-form";
 import { notFound } from "next/navigation";
 import { requireAuth } from "@/lib/auth-gaurd";
 
@@ -14,6 +15,7 @@ const OrderDetailPage = async (props: { params: Promise<{ id: string }> }) => {
 
   const paypalClientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || "";
   const isPayPal = order.paymentMethod === "PayPal";
+  const isStripe = order.paymentMethod === "Stripe";
   const isPaid = order.isPaid;
 
   const statusVariant =
@@ -78,6 +80,17 @@ const OrderDetailPage = async (props: { params: Promise<{ id: string }> }) => {
               </CardHeader>
               <CardContent>
                 <PayPalWrapper orderId={order.id} clientId={paypalClientId} />
+              </CardContent>
+            </Card>
+          )}
+
+          {isStripe && !isPaid && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Payment</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <StripeWrapper orderId={order.id} />
               </CardContent>
             </Card>
           )}
@@ -153,7 +166,7 @@ const OrderDetailPage = async (props: { params: Promise<{ id: string }> }) => {
             </CardContent>
           </Card>
 
-          {order.paymentMethod !== "PayPal" && (
+          {order.paymentMethod !== "PayPal" && order.paymentMethod !== "Stripe" && (
             <Card>
               <CardHeader>
                 <CardTitle>Payment</CardTitle>

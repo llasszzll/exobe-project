@@ -9,6 +9,7 @@ import { insertOrderSchema } from "../validators";
 import { prisma } from "@/db/prisma";
 import { CartItem, Order, ShippingAddress, PaymentResult } from "@/types";
 import {paypal} from '@/lib/paypal';
+import {stripe} from '@/lib/stripe';
 import { revalidatePath } from "next/cache";
 import { PAGE_SIZE } from "../constants";
 import { Prisma } from "@/db/generated/client";
@@ -247,6 +248,125 @@ export async function approvePaypalOrder(
         }
 
         
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error)
+        }
+    }
+}
+
+// Internal: ensure the user has a Stripe Customer, creating one lazily if needed.
+async function ensureStripeCustomer(user: { id: string; email: string; name: string; stripeCustomerId?: string | null }) {
+    if (user.stripeCustomerId) return user.stripeCustomerId;
+
+    const customer = await stripe.customers.create({
+        email: user.email,
+        name: user.name,
+    });
+
+    await prisma.user.update({
+        where: { id: user.id },
+        data: { stripeCustomerId: customer.id },
+    });
+
+    return customer.id;
+}
+
+// Create a Stripe PaymentIntent for an order
+export async function createStripePaymentIntent(orderId: string) {
+    try {
+        const session = await auth();
+        if (!session?.user?.id) throw new Error('User is not Authenticated');
+
+        const order = await prisma.order.findFirst({
+            where: { id: orderId }
+        });
+
+        if (!order) throw new Error('Order not found');
+
+        // Only the order owner (or an admin) may start a payment for it
+        if (order.userId !== session.user.id && session.user.role !== 'admin') {
+            throw new Error('Not authorized for this order');
+        }
+
+        if (order.isPaid) {
+            return {
+                success: false,
+                message: 'Order already paid',
+            };
+        }
+
+        const user = await getUserById(order.userId) as any;
+        const stripeCustomerId = await ensureStripeCustomer(user);
+
+        const paymentIntent = await stripe.paymentIntents.create({
+            amount: Math.round(Number(order.totalPrice) * 100),
+            currency: 'usd',
+            customer: stripeCustomerId,
+            metadata: { orderId },
+            automatic_payment_methods: { enabled: true },
+        });
+
+        // Update Order with a placeholder paymentResult (mirrors PayPal flow)
+        await prisma.order.update({
+            where: { id: orderId },
+            data: {
+                paymentResult: {
+                    id: paymentIntent.id,
+                    email_address: '',
+                    status: '',
+                    pricePaid: '0',
+                }
+            }
+        });
+
+        return {
+            success: true,
+            message: 'Payment Intent Created',
+            data: paymentIntent.client_secret,
+        };
+    } catch (error) {
+        return {
+            success: false,
+            message: formatError(error)
+        }
+    }
+}
+
+// Webhook-only: confirm a Stripe payment succeeded and mark the order paid.
+// NOT for client use -- must only be invoked from the verified Stripe webhook route,
+// since it trusts paymentIntentId without a user session (the webhook signature IS the auth).
+export async function confirmStripeOrderPaid({
+    orderId,
+    paymentIntentId
+}: {
+    orderId: string;
+    paymentIntentId: string;
+}) {
+    try {
+        const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+
+        if (paymentIntent.status !== 'succeeded' || paymentIntent.metadata.orderId !== orderId) {
+            throw new Error('Stripe payment could not be verified for this order');
+        }
+
+        await markOrderPaid({
+            orderId,
+            paymentResult: {
+                id: paymentIntent.id,
+                status: paymentIntent.status,
+                email_address: paymentIntent.receipt_email ?? '',
+                pricePaid: (paymentIntent.amount_received / 100).toFixed(2),
+            }
+        });
+
+        revalidatePath(`/order/${orderId}`);
+
+        return {
+            success: true,
+            message: 'Your Order has been Paid',
+        };
     } catch (error) {
         return {
             success: false,

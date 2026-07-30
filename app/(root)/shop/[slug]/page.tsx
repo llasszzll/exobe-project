@@ -6,9 +6,10 @@ import { prisma } from "@/db/prisma";
 import Image from "next/image";
 import Link from "next/link";
 
-const ShopPage = async ({ params }: { params: { slug: string } }) => {
+const ShopPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
+  const { slug } = await params;
   const shop = await prisma.shop.findUnique({
-    where: { slug: params.slug },
+    where: { slug },
     include: {
       products: {
         where: { isActive: true },

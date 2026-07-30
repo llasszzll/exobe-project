@@ -1579,6 +1579,7 @@ export const UserScalarFieldEnum = {
   address: 'address',
   cardDetails: 'cardDetails',
   paymentMethod: 'paymentMethod',
+  stripeCustomerId: 'stripeCustomerId',
   emailNotifications: 'emailNotifications',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

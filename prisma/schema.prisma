@@ -19,6 +19,7 @@ model User {
   address       Json?     @db.Json
   cardDetails   Json?     @db.Json
   paymentMethod String?
+  stripeCustomerId String?
   emailNotifications Boolean @default(true)
   createdAt     DateTime  @default(now()) @db.Timestamp(6)
   updatedAt     DateTime  @updatedAt
