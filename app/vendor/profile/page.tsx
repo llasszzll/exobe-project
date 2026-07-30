@@ -5,22 +5,60 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { getVendorShop, updateVendorProfile } from "@/lib/actions/vendor.actions";
 
 const VendorProfilePage = () => {
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [shop, setShop] = useState<any>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const load = async () => {
+      const data = await getVendorShop();
+      setShop(data);
+      setInitialLoading(false);
+    };
+    load();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => {
-      toast.success("Profile updated successfully");
-      setLoading(false);
-    }, 1000);
+
+    const form = e.currentTarget as HTMLFormElement;
+    const formData = new FormData(form);
+
+    const res = await updateVendorProfile({
+      name: (formData.get("name") as string) || "",
+      phone: (formData.get("phone") as string) || "",
+      shopName: (formData.get("shopName") as string) || "",
+      shopDescription: (formData.get("description") as string) || "",
+      shopContactEmail: (formData.get("contactEmail") as string) || "",
+      shopContactPhone: (formData.get("contactPhone") as string) || "",
+      shopAddress: (formData.get("address") as string) || "",
+    });
+
+    if (res.success) {
+      toast.success(res.message);
+      const updated = await getVendorShop();
+      setShop(updated);
+    } else {
+      toast.error(res.message);
+    }
+    setLoading(false);
   };
+
+  if (initialLoading) {
+    return (
+      <div className="flex-center min-h-[60vh]">
+        <p className="text-muted-foreground">Loading profile...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-8">
@@ -30,48 +68,42 @@ const VendorProfilePage = () => {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Store Profile</CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle>Store Profile</CardTitle></CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-6">
             <Avatar className="h-24 w-24">
-              <AvatarImage src="" />
-              <AvatarFallback className="bg-exobe-red text-white text-2xl">S</AvatarFallback>
+              <AvatarFallback className="bg-exobe-red text-white text-2xl">
+                {shop?.name?.charAt(0) || "S"}
+              </AvatarFallback>
             </Avatar>
-            <Button variant="outline" size="sm">Change Photo</Button>
           </div>
           <Separator />
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="shopName">Shop Name</Label>
-                <Input id="shopName" defaultValue="My African Store" required />
+                <Input id="shopName" name="shopName" defaultValue={shop?.name || ""} required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="contactEmail">Contact Email</Label>
-                <Input id="contactEmail" type="email" defaultValue="shop@example.com" />
+                <Input id="contactEmail" name="contactEmail" type="email" defaultValue={shop?.contactEmail || ""} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="contactPhone">Phone Number</Label>
-                <Input id="contactPhone" defaultValue="+27 12 345 6789" />
+                <Input id="contactPhone" name="contactPhone" defaultValue={shop?.contactPhone || ""} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ownerName">Owner/Account Holder Name</Label>
-                <Input id="ownerName" defaultValue="John Doe" />
+                <Label htmlFor="name">Owner/Account Holder Name</Label>
+                <Input id="name" name="name" defaultValue={shop?.owner?.name || ""} />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="description">Shop Description</Label>
-              <Textarea
-                id="description"
-                rows={4}
-                defaultValue="We offer authentic African products sourced directly from local artisans and manufacturers."
-              />
+              <Textarea id="description" name="description" rows={4} defaultValue={shop?.description || ""} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="address">Business Address</Label>
-              <Input id="address" defaultValue="123 Main Street, Johannesburg, South Africa" />
+              <Input id="address" name="address" defaultValue={shop?.address || ""} />
             </div>
             <Button type="submit" className="bg-exobe-red hover:bg-exobe-red/90" disabled={loading}>
               {loading ? "Saving..." : "Save Changes"}
@@ -81,35 +113,18 @@ const VendorProfilePage = () => {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Account Information</CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle>Account Information</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Email</Label>
-              <Input defaultValue="vendor@exobe.africa" disabled />
+              <Input defaultValue={shop?.owner?.email || ""} disabled />
             </div>
             <div className="space-y-2">
               <Label>Member Since</Label>
-              <Input defaultValue="January 2026" disabled />
+              <Input defaultValue={shop?.createdAt ? new Date(shop.createdAt).toLocaleDateString() : ""} disabled />
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="currentPassword">Current Password</Label>
-            <Input id="currentPassword" type="password" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="newPassword">New Password</Label>
-              <Input id="newPassword" type="password" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm New Password</Label>
-              <Input id="confirmPassword" type="password" />
-            </div>
-          </div>
-          <Button className="bg-exobe-red hover:bg-exobe-red/90">Update Password</Button>
         </CardContent>
       </Card>
     </div>

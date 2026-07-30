@@ -2,30 +2,110 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
-import { DollarSign, Package, ShoppingBag, Eye, TrendingUp } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { formatCurrency } from "@/lib/utils";
+import { DollarSign, Package, ShoppingBag, Eye, TrendingUp, Store, AlertCircle } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import { getVendorDashboardStats, getVendorShop } from "@/lib/actions/vendor.actions";
+import { VendorDashboardStats } from "@/types";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 const SalesChart = dynamic(() => import("./sales-chart"), { ssr: false });
 
-const statsCards = [
-  { title: "Total Revenue", value: formatCurrency(15750), icon: DollarSign, change: "+12.5%" },
-  { title: "Total Orders", value: "48", icon: ShoppingBag, change: "+8.2%" },
-  { title: "Products Listed", value: "24", icon: Package, change: "+3" },
-  { title: "Product Views", value: "1,234", icon: Eye, change: "+23.1%" },
-];
-
 const VendorDashboardPage = () => {
+  const [stats, setStats] = useState<VendorDashboardStats | null>(null);
+  const [shop, setShop] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const [shopData, statsData] = await Promise.all([
+          getVendorShop(),
+          getVendorDashboardStats(),
+        ]);
+        setShop(shopData);
+        setStats(statsData);
+        if (!shopData) setError("No shop found. Contact admin to get set up.");
+      } catch {
+        setError("Failed to load dashboard data.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex-center min-h-[60vh]">
+        <p className="text-muted-foreground">Loading dashboard...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex-center min-h-[60vh] flex-col gap-4">
+        <AlertCircle className="h-12 w-12 text-muted-foreground/50" />
+        <h2 className="text-xl font-semibold">{error}</h2>
+        <p className="text-muted-foreground text-sm">Set up your shop to start selling on eXobe.</p>
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return (
+      <div className="flex-center min-h-[60vh] flex-col gap-4">
+        <Store className="h-12 w-12 text-muted-foreground/50" />
+        <h2 className="text-xl font-semibold">No data yet</h2>
+        <p className="text-muted-foreground text-sm">Start listing products to see your dashboard.</p>
+        <Button asChild>
+          <Link href="/vendor/products/create">Add Your First Product</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const statsCards = [
+    { title: "Total Revenue", value: formatCurrency(stats.totalRevenue), icon: DollarSign, change: "", sub: "Lifetime revenue" },
+    { title: "Total Orders", value: String(stats.totalOrders), icon: ShoppingBag, change: "", sub: "All time" },
+    { title: "Products Listed", value: String(stats.totalProducts), icon: Package, change: "", sub: "Active listings" },
+    { title: "Product Views", value: stats.totalViews.toLocaleString(), icon: Eye, change: "", sub: "Total views" },
+    { title: "Total Sales", value: String(stats.totalSales), icon: TrendingUp, change: "", sub: "Units sold" },
+  ];
+
+  const statusBadge = (status: string) => {
+    const colors: Record<string, string> = {
+      pending: "bg-yellow-500/10 text-yellow-600",
+      confirmed: "bg-blue-500/10 text-blue-600",
+      processing: "bg-purple-500/10 text-purple-600",
+      shipped: "bg-indigo-500/10 text-indigo-600",
+      delivered: "bg-green-500/10 text-green-600",
+      cancelled: "bg-red-500/10 text-red-600",
+    };
+    return (
+      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${colors[status] || "bg-gray-500/10 text-gray-600"}`}>
+        {status}
+      </span>
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Vendor Dashboard</h1>
-          <p className="text-muted-foreground">Track your store performance and manage your business</p>
+          <p className="text-muted-foreground">
+            {shop?.name ? `${shop.name} — ` : ""}Track your store performance
+          </p>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         {statsCards.map((stat) => {
           const Icon = stat.icon;
           return (
@@ -36,9 +116,7 @@ const VendorDashboardPage = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{stat.value}</div>
-                <p className="text-xs text-muted-foreground">
-                  <span className="text-green-500">{stat.change}</span> from last month
-                </p>
+                <p className="text-xs text-muted-foreground">{stat.sub}</p>
               </CardContent>
             </Card>
           );
@@ -54,7 +132,7 @@ const VendorDashboardPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <SalesChart />
+            <SalesChart data={stats.salesData} />
           </CardContent>
         </Card>
 
@@ -63,30 +141,28 @@ const VendorDashboardPage = () => {
             <CardTitle>Recent Orders</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <TableRow key={i}>
-                    <TableCell className="font-medium">#EXO-{1000 + i}</TableCell>
-                    <TableCell>{formatDateTime(new Date()).dateOnly}</TableCell>
-                    <TableCell>{formatCurrency(Math.random() * 500 + 50)}</TableCell>
-                    <TableCell>
-                      <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-yellow-500/10 text-yellow-600">
-                        Pending
-                      </span>
-                    </TableCell>
+            {stats.recentOrders.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-8 text-center">No orders yet</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Order</TableHead>
+                    <TableHead>Total</TableHead>
+                    <TableHead>Status</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {stats.recentOrders.map((o) => (
+                    <TableRow key={o.id}>
+                      <TableCell className="font-medium">#EXO-{o.orderId.substring(0, 6).toUpperCase()}</TableCell>
+                      <TableCell>{formatCurrency(Number(o.total))}</TableCell>
+                      <TableCell>{statusBadge(o.status)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -97,26 +173,28 @@ const VendorDashboardPage = () => {
             <CardTitle>Product Performance</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead>Views</TableHead>
-                  <TableHead>Sales</TableHead>
-                  <TableHead>Revenue</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {["Wireless Headphones", "Smart Watch", "Leather Bag", "Yoga Mat"].map((name) => (
-                  <TableRow key={name}>
-                    <TableCell className="font-medium">{name}</TableCell>
-                    <TableCell>{Math.floor(Math.random() * 500)}</TableCell>
-                    <TableCell>{Math.floor(Math.random() * 30)}</TableCell>
-                    <TableCell>{formatCurrency(Math.random() * 5000)}</TableCell>
+            {stats.productPerformance.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-8 text-center">List products to see performance</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Product</TableHead>
+                    <TableHead>Views</TableHead>
+                    <TableHead>Sales</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {stats.productPerformance.map((p) => (
+                    <TableRow key={p.name}>
+                      <TableCell className="font-medium">{p.name}</TableCell>
+                      <TableCell>{p.views}</TableCell>
+                      <TableCell>{p.sales}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
 
@@ -125,26 +203,28 @@ const VendorDashboardPage = () => {
             <CardTitle>Category Breakdown</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Products</TableHead>
-                  <TableHead>Sales</TableHead>
-                  <TableHead>Revenue</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {["Electronics", "Fashion", "Home & Garden", "Sports"].map((cat) => (
-                  <TableRow key={cat}>
-                    <TableCell className="font-medium">{cat}</TableCell>
-                    <TableCell>{Math.floor(Math.random() * 10)}</TableCell>
-                    <TableCell>{Math.floor(Math.random() * 20)}</TableCell>
-                    <TableCell>{formatCurrency(Math.random() * 5000)}</TableCell>
+            {stats.categoryBreakdown.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-8 text-center">No products categorized yet</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Products</TableHead>
+                    <TableHead>Sales</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {stats.categoryBreakdown.map((c) => (
+                    <TableRow key={c.category}>
+                      <TableCell className="font-medium">{c.category}</TableCell>
+                      <TableCell>{c.products}</TableCell>
+                      <TableCell>{c.sales}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
       </div>

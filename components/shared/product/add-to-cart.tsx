@@ -3,22 +3,21 @@
 import { Button } from "@/components/ui/button";
 import { ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
+import { addItemToCart } from "@/lib/actions/cart.actions";
+import { CartItem } from "@/types";
+import { useRouter } from "next/navigation";
 
-const AddToCart = ({
-  item,
-}: {
-  item: {
-    productId: string;
-    listingId?: string | null;
-    name: string;
-    slug: string;
-    price: string;
-    qty: number;
-    image: string;
-  };
-}) => {
-  const handleAddToCart = () => {
-    toast.success(`${item.name} added to cart`);
+const AddToCart = ({ item }: { item: CartItem }) => {
+  const router = useRouter();
+
+  const handleAddToCart = async () => {
+    const res = await addItemToCart(item);
+    if (res.success) {
+      toast.success(res.message);
+      router.refresh();
+    } else {
+      toast.error(res.message);
+    }
   };
 
   return (

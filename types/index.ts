@@ -125,5 +125,5 @@ export type VendorDashboardStats = {
   recentOrders: VendorOrder[];
   salesData: { date: string; totalSales: number }[];
   productPerformance: { name: string; sales: number; views: number }[];
-  categoryBreakdown: { category: string; count: number }[];
+  categoryBreakdown: { category: string; products: number; sales: number; revenue: number }[];
 };

@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/library"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums"
 import type * as Prisma from "../internal/prismaNamespace"
 
@@ -196,7 +196,7 @@ export type VendorOrderItemGroupByOutputType = {
   _max: VendorOrderItemMaxAggregateOutputType | null
 }
 
-type GetVendorOrderItemGroupByPayload<T extends VendorOrderItemGroupByArgs> = Prisma.PrismaPromise<
+export type GetVendorOrderItemGroupByPayload<T extends VendorOrderItemGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<VendorOrderItemGroupByOutputType, T['by']> &
       {
@@ -1292,6 +1292,11 @@ export type VendorOrderItemFindManyArgs<ExtArgs extends runtime.Types.Extensions
    * Skip the first `n` VendorOrderItems.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of VendorOrderItems.
+   */
   distinct?: Prisma.VendorOrderItemScalarFieldEnum | Prisma.VendorOrderItemScalarFieldEnum[]
 }
 

@@ -4,45 +4,59 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { getVendorOrders, updateVendorOrderStatus } from "@/lib/actions/vendor.actions";
 
-const initialOrders = [
-  { id: "1", orderRef: "#EXO-1001", customer: "John D.", items: 3, total: 459.99, status: "pending", date: new Date() },
-  { id: "2", orderRef: "#EXO-1002", customer: "Sarah M.", items: 1, total: 89.99, status: "confirmed", date: new Date() },
-  { id: "3", orderRef: "#EXO-1003", customer: "Mike R.", items: 2, total: 279.98, status: "shipped", date: new Date() },
-  { id: "4", orderRef: "#EXO-1004", customer: "Lisa K.", items: 5, total: 689.95, status: "delivered", date: new Date() },
-];
+interface VendorOrderItem {
+  id: string;
+  orderRef: string;
+  customer: string;
+  items: number;
+  total: number;
+  status: string;
+  date: Date;
+}
 
-const statusColors: Record<string, "warning" | "success" | "default" | "secondary"> = {
+const statusColors: Record<string, "warning" | "success" | "default" | "secondary" | "destructive"> = {
   pending: "warning",
   confirmed: "default",
+  processing: "secondary",
   shipped: "secondary",
   delivered: "success",
-  cancelled: "warning",
+  cancelled: "destructive",
 };
 
 const VendorOrdersPage = () => {
-  const [orders, setOrders] = useState(initialOrders);
+  const [orders, setOrders] = useState<VendorOrderItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleConfirm = (id: string) => {
-    setOrders(orders.map(o => o.id === id ? { ...o, status: "confirmed" } : o));
-    toast.success("Order confirmed");
+  useEffect(() => {
+    const load = async () => {
+      const data = await getVendorOrders();
+      setOrders(data as VendorOrderItem[]);
+      setLoading(false);
+    };
+    load();
+  }, []);
+
+  const handleUpdateStatus = async (id: string, status: string) => {
+    const res = await updateVendorOrderStatus(id, status);
+    if (res.success) {
+      toast.success(res.message);
+      setOrders(orders.map((o) => (o.id === id ? { ...o, status } : o)));
+    } else {
+      toast.error(res.message);
+    }
   };
 
-  const handleShip = (id: string) => {
-    setOrders(orders.map(o => o.id === id ? { ...o, status: "shipped" } : o));
-    toast.success("Order marked as shipped");
-  };
-
-  const handleDeliver = (id: string) => {
-    setOrders(orders.map(o => o.id === id ? { ...o, status: "delivered" } : o));
-    toast.success("Order delivered");
-  };
-
-  const handleSendEmail = (id: string) => {
-    toast.success("Update email sent to customer");
-  };
+  if (loading) {
+    return (
+      <div className="flex-center min-h-[60vh]">
+        <p className="text-muted-foreground">Loading orders...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -51,50 +65,58 @@ const VendorOrdersPage = () => {
         <p className="text-muted-foreground">Manage incoming orders and fulfillment</p>
       </div>
 
-      <div className="space-y-4">
-        {orders.map((order) => (
-          <Card key={order.id}>
-            <CardContent className="p-6">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold">{order.orderRef}</span>
-                    <Badge variant={statusColors[order.status] as any} className="capitalize">
-                      {order.status}
-                    </Badge>
+      {orders.length === 0 ? (
+        <div className="flex-center min-h-[40vh]">
+          <p className="text-muted-foreground">No orders yet. Orders will appear here once customers start purchasing.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {orders.map((order) => (
+            <Card key={order.id}>
+              <CardContent className="p-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">{order.orderRef}</span>
+                      <Badge variant={statusColors[order.status] || "default"} className="capitalize">
+                        {order.status}
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {order.customer} &middot; {order.items} item(s) &middot; {formatDateTime(order.date).dateTime}
+                    </p>
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    {order.customer} &middot; {order.items} item(s) &middot; {formatDateTime(order.date).dateTime}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-bold text-lg">{formatCurrency(order.total)}</span>
-                  <div className="flex gap-2">
-                    {order.status === "pending" && (
-                      <Button size="sm" className="bg-exobe-red hover:bg-exobe-red/90" onClick={() => handleConfirm(order.id)}>
-                        Confirm Order
-                      </Button>
-                    )}
-                    {order.status === "confirmed" && (
-                      <Button size="sm" variant="secondary" onClick={() => handleShip(order.id)}>
-                        Mark Shipped
-                      </Button>
-                    )}
-                    {order.status === "shipped" && (
-                      <Button size="sm" variant="secondary" onClick={() => handleDeliver(order.id)}>
-                        Mark Delivered
-                      </Button>
-                    )}
-                    <Button size="sm" variant="outline" onClick={() => handleSendEmail(order.id)}>
-                      Email Customer
-                    </Button>
+                  <div className="flex items-center gap-3">
+                    <span className="font-bold text-lg">{formatCurrency(order.total)}</span>
+                    <div className="flex gap-2">
+                      {order.status === "pending" && (
+                        <Button size="sm" className="bg-exobe-red hover:bg-exobe-red/90" onClick={() => handleUpdateStatus(order.id, "confirmed")}>
+                          Confirm Order
+                        </Button>
+                      )}
+                      {order.status === "confirmed" && (
+                        <Button size="sm" variant="secondary" onClick={() => handleUpdateStatus(order.id, "shipped")}>
+                          Mark Shipped
+                        </Button>
+                      )}
+                      {order.status === "shipped" && (
+                        <Button size="sm" variant="secondary" onClick={() => handleUpdateStatus(order.id, "delivered")}>
+                          Mark Delivered
+                        </Button>
+                      )}
+                      {order.status === "pending" && (
+                        <Button size="sm" variant="outline" onClick={() => handleUpdateStatus(order.id, "cancelled")}>
+                          Cancel
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

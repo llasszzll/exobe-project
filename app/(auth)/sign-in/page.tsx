@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,8 +10,13 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+const roleRedirect: Record<string, string> = {
+  admin: "/admin/overview",
+  vendor: "/vendor/dashboard",
+  customer: "/",
+};
+
 const SignInPage = () => {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -31,14 +35,30 @@ const SignInPage = () => {
 
       if (result?.error) {
         toast.error("Invalid email or password");
-      } else {
-        toast.success("Signed in successfully");
-        router.push("/");
-        router.refresh();
+        setLoading(false);
+        return;
       }
+
+      // The session cookie set by signIn() may not be readable on the very next
+      // tick, so poll briefly until the role resolves before routing. Defaulting
+      // to "customer" too early would send an admin/vendor to the storefront.
+      let role = "customer";
+      for (let i = 0; i < 6; i++) {
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
+        const session = await res.json();
+        if (session?.user?.role) {
+          role = session.user.role;
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 150));
+      }
+
+      toast.success("Signed in successfully");
+      // Hard navigation so server components (header, admin/vendor layouts) and
+      // the proxy re-read the fresh session cookie — avoids stale RSC cache.
+      window.location.assign(roleRedirect[role] || "/");
     } catch {
       toast.error("Something went wrong");
-    } finally {
       setLoading(false);
     }
   };

@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/library"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums"
 import type * as Prisma from "../internal/prismaNamespace"
 
@@ -284,7 +284,7 @@ export type ShopGroupByOutputType = {
   _max: ShopMaxAggregateOutputType | null
 }
 
-type GetShopGroupByPayload<T extends ShopGroupByArgs> = Prisma.PrismaPromise<
+export type GetShopGroupByPayload<T extends ShopGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ShopGroupByOutputType, T['by']> &
       {
@@ -704,14 +704,6 @@ export type DecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
 }
 
 export type ShopCreateNestedOneWithoutProductsInput = {
@@ -1917,6 +1909,11 @@ export type ShopFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Skip the first `n` Shops.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Shops.
+   */
   distinct?: Prisma.ShopScalarFieldEnum | Prisma.ShopScalarFieldEnum[]
 }
 

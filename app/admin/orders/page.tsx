@@ -1,17 +1,23 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { requireAdmin } from "@/lib/auth-gaurd";
+import { getAllOrders } from "@/lib/actions/order.actions";
+import Link from "next/link";
 
-const AdminOrdersPage = () => {
-  const orders = [
-    { id: "1", ref: "#EXO-2001", customer: "John D.", vendor: "TechWorld SA", total: 459.99, status: "pending", date: new Date() },
-    { id: "2", ref: "#EXO-2002", customer: "Sarah M.", vendor: "AfroChic Fashion", total: 89.99, status: "processing", date: new Date() },
-    { id: "3", ref: "#EXO-2003", customer: "Mike R.", vendor: "TechWorld SA", total: 279.98, status: "shipped", date: new Date() },
-    { id: "4", ref: "#EXO-2004", customer: "Lisa K.", vendor: "GreenThumb Garden", total: 689.95, status: "delivered", date: new Date() },
-    { id: "5", ref: "#EXO-2005", customer: "Tom B.", vendor: "AfroChic Fashion", total: 145.00, status: "cancelled", date: new Date() },
-  ];
+const AdminOrdersPage = async (props: { searchParams: Promise<{ page?: string; query?: string }> }) => {
+  await requireAdmin();
+
+  const { page, query } = await props.searchParams;
+  const { data: orders } = await getAllOrders({
+    page: Number(page) || 1,
+    query: query || "all",
+  });
+
+  const displayStatus = (o: (typeof orders)[number]) =>
+    o.isDelivered ? "delivered" : o.isPaid ? "paid" : o.status;
 
   return (
     <div className="space-y-6">
@@ -27,7 +33,6 @@ const AdminOrdersPage = () => {
               <TableRow>
                 <TableHead>Order</TableHead>
                 <TableHead>Customer</TableHead>
-                <TableHead>Vendor</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Total</TableHead>
                 <TableHead>Status</TableHead>
@@ -35,31 +40,44 @@ const AdminOrdersPage = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="font-medium">{order.ref}</TableCell>
-                  <TableCell>{order.customer}</TableCell>
-                  <TableCell>{order.vendor}</TableCell>
-                  <TableCell>{formatDateTime(order.date).dateOnly}</TableCell>
-                  <TableCell>{formatCurrency(order.total)}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        order.status === "delivered" ? "success" :
-                        order.status === "cancelled" ? "destructive" :
-                        order.status === "shipped" ? "secondary" :
-                        order.status === "processing" ? "default" : "warning"
-                      }
-                      className="capitalize"
-                    >
-                      {order.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Button variant="ghost" size="sm">View</Button>
+              {orders.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center text-muted-foreground py-10">
+                    No orders found
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                orders.map((order) => {
+                  const status = displayStatus(order);
+                  return (
+                    <TableRow key={order.id}>
+                      <TableCell className="font-medium">
+                        #EXO-{order.id.substring(0, 6).toUpperCase()}
+                      </TableCell>
+                      <TableCell>{order.user?.name ?? "—"}</TableCell>
+                      <TableCell>{formatDateTime(order.createdAt).dateOnly}</TableCell>
+                      <TableCell>{formatCurrency(Number(order.totalPrice))}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            status === "delivered" ? "success" :
+                            status === "cancelled" ? "destructive" :
+                            status === "paid" ? "secondary" : "warning"
+                          }
+                          className="capitalize"
+                        >
+                          {status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button asChild variant="ghost" size="sm">
+                          <Link href={`/order/${order.id}`}>View</Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
             </TableBody>
           </Table>
         </CardContent>

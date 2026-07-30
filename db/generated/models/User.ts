@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/library"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums"
 import type * as Prisma from "../internal/prismaNamespace"
 
@@ -33,6 +33,8 @@ export type UserMinAggregateOutputType = {
   password: string | null
   role: string | null
   phone: string | null
+  paymentMethod: string | null
+  stripeCustomerId: string | null
   emailNotifications: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -47,6 +49,8 @@ export type UserMaxAggregateOutputType = {
   password: string | null
   role: string | null
   phone: string | null
+  paymentMethod: string | null
+  stripeCustomerId: string | null
   emailNotifications: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -63,6 +67,8 @@ export type UserCountAggregateOutputType = {
   phone: number
   address: number
   cardDetails: number
+  paymentMethod: number
+  stripeCustomerId: number
   emailNotifications: number
   createdAt: number
   updatedAt: number
@@ -79,6 +85,8 @@ export type UserMinAggregateInputType = {
   password?: true
   role?: true
   phone?: true
+  paymentMethod?: true
+  stripeCustomerId?: true
   emailNotifications?: true
   createdAt?: true
   updatedAt?: true
@@ -93,6 +101,8 @@ export type UserMaxAggregateInputType = {
   password?: true
   role?: true
   phone?: true
+  paymentMethod?: true
+  stripeCustomerId?: true
   emailNotifications?: true
   createdAt?: true
   updatedAt?: true
@@ -109,6 +119,8 @@ export type UserCountAggregateInputType = {
   phone?: true
   address?: true
   cardDetails?: true
+  paymentMethod?: true
+  stripeCustomerId?: true
   emailNotifications?: true
   createdAt?: true
   updatedAt?: true
@@ -198,6 +210,8 @@ export type UserGroupByOutputType = {
   phone: string | null
   address: runtime.JsonValue | null
   cardDetails: runtime.JsonValue | null
+  paymentMethod: string | null
+  stripeCustomerId: string | null
   emailNotifications: boolean
   createdAt: Date
   updatedAt: Date
@@ -206,7 +220,7 @@ export type UserGroupByOutputType = {
   _max: UserMaxAggregateOutputType | null
 }
 
-type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
+export type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<UserGroupByOutputType, T['by']> &
       {
@@ -235,6 +249,8 @@ export type UserWhereInput = {
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   address?: Prisma.JsonNullableFilter<"User">
   cardDetails?: Prisma.JsonNullableFilter<"User">
+  paymentMethod?: Prisma.StringNullableFilter<"User"> | string | null
+  stripeCustomerId?: Prisma.StringNullableFilter<"User"> | string | null
   emailNotifications?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -245,6 +261,8 @@ export type UserWhereInput = {
   Review?: Prisma.ReviewListRelationFilter
   Shop?: Prisma.ShopListRelationFilter
   VendorProduct?: Prisma.VendorProductListRelationFilter
+  businessApplications?: Prisma.BusinessApplicationListRelationFilter
+  reviewedApplications?: Prisma.BusinessApplicationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -258,6 +276,8 @@ export type UserOrderByWithRelationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   cardDetails?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
   emailNotifications?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -268,6 +288,8 @@ export type UserOrderByWithRelationInput = {
   Review?: Prisma.ReviewOrderByRelationAggregateInput
   Shop?: Prisma.ShopOrderByRelationAggregateInput
   VendorProduct?: Prisma.VendorProductOrderByRelationAggregateInput
+  businessApplications?: Prisma.BusinessApplicationOrderByRelationAggregateInput
+  reviewedApplications?: Prisma.BusinessApplicationOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -284,6 +306,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   address?: Prisma.JsonNullableFilter<"User">
   cardDetails?: Prisma.JsonNullableFilter<"User">
+  paymentMethod?: Prisma.StringNullableFilter<"User"> | string | null
+  stripeCustomerId?: Prisma.StringNullableFilter<"User"> | string | null
   emailNotifications?: Prisma.BoolFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -294,6 +318,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   Review?: Prisma.ReviewListRelationFilter
   Shop?: Prisma.ShopListRelationFilter
   VendorProduct?: Prisma.VendorProductListRelationFilter
+  businessApplications?: Prisma.BusinessApplicationListRelationFilter
+  reviewedApplications?: Prisma.BusinessApplicationListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -307,6 +333,8 @@ export type UserOrderByWithAggregationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   cardDetails?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
   emailNotifications?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -329,6 +357,8 @@ export type UserScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   address?: Prisma.JsonNullableWithAggregatesFilter<"User">
   cardDetails?: Prisma.JsonNullableWithAggregatesFilter<"User">
+  paymentMethod?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  stripeCustomerId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   emailNotifications?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -345,6 +375,8 @@ export type UserCreateInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -355,6 +387,8 @@ export type UserCreateInput = {
   Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -368,6 +402,8 @@ export type UserUncheckedCreateInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -378,6 +414,8 @@ export type UserUncheckedCreateInput = {
   Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUpdateInput = {
@@ -391,6 +429,8 @@ export type UserUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -401,6 +441,8 @@ export type UserUpdateInput = {
   Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -414,6 +456,8 @@ export type UserUncheckedUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -424,6 +468,8 @@ export type UserUncheckedUpdateInput = {
   Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -437,6 +483,8 @@ export type UserCreateManyInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -453,6 +501,8 @@ export type UserUpdateManyMutationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -469,6 +519,8 @@ export type UserUncheckedUpdateManyInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -485,6 +537,8 @@ export type UserCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
   cardDetails?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
   emailNotifications?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -499,6 +553,8 @@ export type UserMaxOrderByAggregateInput = {
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
   emailNotifications?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -513,6 +569,8 @@ export type UserMinOrderByAggregateInput = {
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
   emailNotifications?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -634,6 +692,36 @@ export type UserUpdateOneRequiredWithoutOrderNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrderInput, Prisma.UserUpdateWithoutOrderInput>, Prisma.UserUncheckedUpdateWithoutOrderInput>
 }
 
+export type UserCreateNestedOneWithoutBusinessApplicationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBusinessApplicationsInput, Prisma.UserUncheckedCreateWithoutBusinessApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBusinessApplicationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutReviewedApplicationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedApplicationsInput, Prisma.UserUncheckedCreateWithoutReviewedApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedApplicationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBusinessApplicationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBusinessApplicationsInput, Prisma.UserUncheckedCreateWithoutBusinessApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBusinessApplicationsInput
+  upsert?: Prisma.UserUpsertWithoutBusinessApplicationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBusinessApplicationsInput, Prisma.UserUpdateWithoutBusinessApplicationsInput>, Prisma.UserUncheckedUpdateWithoutBusinessApplicationsInput>
+}
+
+export type UserUpdateOneWithoutReviewedApplicationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReviewedApplicationsInput, Prisma.UserUncheckedCreateWithoutReviewedApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewedApplicationsInput
+  upsert?: Prisma.UserUpsertWithoutReviewedApplicationsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReviewedApplicationsInput, Prisma.UserUpdateWithoutReviewedApplicationsInput>, Prisma.UserUncheckedUpdateWithoutReviewedApplicationsInput>
+}
+
 export type UserCreateNestedOneWithoutReviewInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutReviewInput, Prisma.UserUncheckedCreateWithoutReviewInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutReviewInput
@@ -659,6 +747,8 @@ export type UserCreateWithoutAccountInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -668,6 +758,8 @@ export type UserCreateWithoutAccountInput = {
   Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutAccountInput = {
@@ -681,6 +773,8 @@ export type UserUncheckedCreateWithoutAccountInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -690,6 +784,8 @@ export type UserUncheckedCreateWithoutAccountInput = {
   Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutAccountInput = {
@@ -719,6 +815,8 @@ export type UserUpdateWithoutAccountInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -728,6 +826,8 @@ export type UserUpdateWithoutAccountInput = {
   Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountInput = {
@@ -741,6 +841,8 @@ export type UserUncheckedUpdateWithoutAccountInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -750,6 +852,8 @@ export type UserUncheckedUpdateWithoutAccountInput = {
   Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutSessionInput = {
@@ -763,6 +867,8 @@ export type UserCreateWithoutSessionInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -772,6 +878,8 @@ export type UserCreateWithoutSessionInput = {
   Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionInput = {
@@ -785,6 +893,8 @@ export type UserUncheckedCreateWithoutSessionInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -794,6 +904,8 @@ export type UserUncheckedCreateWithoutSessionInput = {
   Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionInput = {
@@ -823,6 +935,8 @@ export type UserUpdateWithoutSessionInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -832,6 +946,8 @@ export type UserUpdateWithoutSessionInput = {
   Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionInput = {
@@ -845,6 +961,8 @@ export type UserUncheckedUpdateWithoutSessionInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -854,6 +972,8 @@ export type UserUncheckedUpdateWithoutSessionInput = {
   Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutShopInput = {
@@ -867,6 +987,8 @@ export type UserCreateWithoutShopInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -876,6 +998,8 @@ export type UserCreateWithoutShopInput = {
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
   Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
   VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutShopInput = {
@@ -889,6 +1013,8 @@ export type UserUncheckedCreateWithoutShopInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -898,6 +1024,8 @@ export type UserUncheckedCreateWithoutShopInput = {
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutShopInput = {
@@ -927,6 +1055,8 @@ export type UserUpdateWithoutShopInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -936,6 +1066,8 @@ export type UserUpdateWithoutShopInput = {
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
   Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShopInput = {
@@ -949,6 +1081,8 @@ export type UserUncheckedUpdateWithoutShopInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -958,6 +1092,8 @@ export type UserUncheckedUpdateWithoutShopInput = {
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutVendorProductInput = {
@@ -971,6 +1107,8 @@ export type UserCreateWithoutVendorProductInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -980,6 +1118,8 @@ export type UserCreateWithoutVendorProductInput = {
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
   Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutVendorProductInput = {
@@ -993,6 +1133,8 @@ export type UserUncheckedCreateWithoutVendorProductInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1002,6 +1144,8 @@ export type UserUncheckedCreateWithoutVendorProductInput = {
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutVendorProductInput = {
@@ -1031,6 +1175,8 @@ export type UserUpdateWithoutVendorProductInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1040,6 +1186,8 @@ export type UserUpdateWithoutVendorProductInput = {
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
   Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVendorProductInput = {
@@ -1053,6 +1201,8 @@ export type UserUncheckedUpdateWithoutVendorProductInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1062,6 +1212,8 @@ export type UserUncheckedUpdateWithoutVendorProductInput = {
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutCartInput = {
@@ -1075,6 +1227,8 @@ export type UserCreateWithoutCartInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1084,6 +1238,8 @@ export type UserCreateWithoutCartInput = {
   Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutCartInput = {
@@ -1097,6 +1253,8 @@ export type UserUncheckedCreateWithoutCartInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1106,6 +1264,8 @@ export type UserUncheckedCreateWithoutCartInput = {
   Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutCartInput = {
@@ -1135,6 +1295,8 @@ export type UserUpdateWithoutCartInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1144,6 +1306,8 @@ export type UserUpdateWithoutCartInput = {
   Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCartInput = {
@@ -1157,6 +1321,8 @@ export type UserUncheckedUpdateWithoutCartInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1166,6 +1332,8 @@ export type UserUncheckedUpdateWithoutCartInput = {
   Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserCreateWithoutOrderInput = {
@@ -1179,6 +1347,8 @@ export type UserCreateWithoutOrderInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1188,6 +1358,8 @@ export type UserCreateWithoutOrderInput = {
   Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutOrderInput = {
@@ -1201,6 +1373,8 @@ export type UserUncheckedCreateWithoutOrderInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1210,6 +1384,8 @@ export type UserUncheckedCreateWithoutOrderInput = {
   Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutOrderInput = {
@@ -1239,6 +1415,8 @@ export type UserUpdateWithoutOrderInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1248,6 +1426,8 @@ export type UserUpdateWithoutOrderInput = {
   Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrderInput = {
@@ -1261,6 +1441,8 @@ export type UserUncheckedUpdateWithoutOrderInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1270,6 +1452,248 @@ export type UserUncheckedUpdateWithoutOrderInput = {
   Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutBusinessApplicationsInput = {
+  id?: string
+  name?: string
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  password?: string | null
+  role?: string
+  phone?: string | null
+  address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
+  emailNotifications?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  account?: Prisma.AccountCreateNestedManyWithoutUserInput
+  session?: Prisma.SessionCreateNestedManyWithoutUserInput
+  Cart?: Prisma.CartCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
+  VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutBusinessApplicationsInput = {
+  id?: string
+  name?: string
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  password?: string | null
+  role?: string
+  phone?: string | null
+  address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
+  emailNotifications?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  Cart?: Prisma.CartUncheckedCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
+  VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutBusinessApplicationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBusinessApplicationsInput, Prisma.UserUncheckedCreateWithoutBusinessApplicationsInput>
+}
+
+export type UserCreateWithoutReviewedApplicationsInput = {
+  id?: string
+  name?: string
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  password?: string | null
+  role?: string
+  phone?: string | null
+  address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
+  emailNotifications?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  account?: Prisma.AccountCreateNestedManyWithoutUserInput
+  session?: Prisma.SessionCreateNestedManyWithoutUserInput
+  Cart?: Prisma.CartCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  Review?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
+  VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+}
+
+export type UserUncheckedCreateWithoutReviewedApplicationsInput = {
+  id?: string
+  name?: string
+  email: string
+  emailVerified?: Date | string | null
+  image?: string | null
+  password?: string | null
+  role?: string
+  phone?: string | null
+  address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
+  emailNotifications?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  Cart?: Prisma.CartUncheckedCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  Review?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
+  VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+}
+
+export type UserCreateOrConnectWithoutReviewedApplicationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedApplicationsInput, Prisma.UserUncheckedCreateWithoutReviewedApplicationsInput>
+}
+
+export type UserUpsertWithoutBusinessApplicationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBusinessApplicationsInput, Prisma.UserUncheckedUpdateWithoutBusinessApplicationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBusinessApplicationsInput, Prisma.UserUncheckedCreateWithoutBusinessApplicationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBusinessApplicationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBusinessApplicationsInput, Prisma.UserUncheckedUpdateWithoutBusinessApplicationsInput>
+}
+
+export type UserUpdateWithoutBusinessApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  session?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  Cart?: Prisma.CartUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
+  VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBusinessApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  Cart?: Prisma.CartUncheckedUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
+  VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUpsertWithoutReviewedApplicationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReviewedApplicationsInput, Prisma.UserUncheckedUpdateWithoutReviewedApplicationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReviewedApplicationsInput, Prisma.UserUncheckedCreateWithoutReviewedApplicationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReviewedApplicationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReviewedApplicationsInput, Prisma.UserUncheckedUpdateWithoutReviewedApplicationsInput>
+}
+
+export type UserUpdateWithoutReviewedApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  session?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  Cart?: Prisma.CartUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  Review?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
+  VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReviewedApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  Cart?: Prisma.CartUncheckedUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  Review?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
+  VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutReviewInput = {
@@ -1283,6 +1707,8 @@ export type UserCreateWithoutReviewInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1292,6 +1718,8 @@ export type UserCreateWithoutReviewInput = {
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserUncheckedCreateWithoutReviewInput = {
@@ -1305,6 +1733,8 @@ export type UserUncheckedCreateWithoutReviewInput = {
   phone?: string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: string | null
+  stripeCustomerId?: string | null
   emailNotifications?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1314,6 +1744,8 @@ export type UserUncheckedCreateWithoutReviewInput = {
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
   Shop?: Prisma.ShopUncheckedCreateNestedManyWithoutOwnerInput
   VendorProduct?: Prisma.VendorProductUncheckedCreateNestedManyWithoutVendorInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutOwnerInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedCreateNestedManyWithoutReviewedByInput
 }
 
 export type UserCreateOrConnectWithoutReviewInput = {
@@ -1343,6 +1775,8 @@ export type UserUpdateWithoutReviewInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1352,6 +1786,8 @@ export type UserUpdateWithoutReviewInput = {
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUpdateManyWithoutReviewedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewInput = {
@@ -1365,6 +1801,8 @@ export type UserUncheckedUpdateWithoutReviewInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   cardDetails?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   emailNotifications?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1374,6 +1812,8 @@ export type UserUncheckedUpdateWithoutReviewInput = {
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
   Shop?: Prisma.ShopUncheckedUpdateManyWithoutOwnerNestedInput
   VendorProduct?: Prisma.VendorProductUncheckedUpdateManyWithoutVendorNestedInput
+  businessApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewedApplications?: Prisma.BusinessApplicationUncheckedUpdateManyWithoutReviewedByNestedInput
 }
 
 
@@ -1389,6 +1829,8 @@ export type UserCountOutputType = {
   Review: number
   Shop: number
   VendorProduct: number
+  businessApplications: number
+  reviewedApplications: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1399,6 +1841,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   Review?: boolean | UserCountOutputTypeCountReviewArgs
   Shop?: boolean | UserCountOutputTypeCountShopArgs
   VendorProduct?: boolean | UserCountOutputTypeCountVendorProductArgs
+  businessApplications?: boolean | UserCountOutputTypeCountBusinessApplicationsArgs
+  reviewedApplications?: boolean | UserCountOutputTypeCountReviewedApplicationsArgs
 }
 
 /**
@@ -1460,6 +1904,20 @@ export type UserCountOutputTypeCountVendorProductArgs<ExtArgs extends runtime.Ty
   where?: Prisma.VendorProductWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBusinessApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BusinessApplicationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReviewedApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BusinessApplicationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1472,6 +1930,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   phone?: boolean
   address?: boolean
   cardDetails?: boolean
+  paymentMethod?: boolean
+  stripeCustomerId?: boolean
   emailNotifications?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1482,6 +1942,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   Review?: boolean | Prisma.User$ReviewArgs<ExtArgs>
   Shop?: boolean | Prisma.User$ShopArgs<ExtArgs>
   VendorProduct?: boolean | Prisma.User$VendorProductArgs<ExtArgs>
+  businessApplications?: boolean | Prisma.User$businessApplicationsArgs<ExtArgs>
+  reviewedApplications?: boolean | Prisma.User$reviewedApplicationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1496,6 +1958,8 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   phone?: boolean
   address?: boolean
   cardDetails?: boolean
+  paymentMethod?: boolean
+  stripeCustomerId?: boolean
   emailNotifications?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1512,6 +1976,8 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   phone?: boolean
   address?: boolean
   cardDetails?: boolean
+  paymentMethod?: boolean
+  stripeCustomerId?: boolean
   emailNotifications?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1528,12 +1994,14 @@ export type UserSelectScalar = {
   phone?: boolean
   address?: boolean
   cardDetails?: boolean
+  paymentMethod?: boolean
+  stripeCustomerId?: boolean
   emailNotifications?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "password" | "role" | "phone" | "address" | "cardDetails" | "emailNotifications" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "password" | "role" | "phone" | "address" | "cardDetails" | "paymentMethod" | "stripeCustomerId" | "emailNotifications" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.User$accountArgs<ExtArgs>
   session?: boolean | Prisma.User$sessionArgs<ExtArgs>
@@ -1542,6 +2010,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   Review?: boolean | Prisma.User$ReviewArgs<ExtArgs>
   Shop?: boolean | Prisma.User$ShopArgs<ExtArgs>
   VendorProduct?: boolean | Prisma.User$VendorProductArgs<ExtArgs>
+  businessApplications?: boolean | Prisma.User$businessApplicationsArgs<ExtArgs>
+  reviewedApplications?: boolean | Prisma.User$reviewedApplicationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1557,6 +2027,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     Review: Prisma.$ReviewPayload<ExtArgs>[]
     Shop: Prisma.$ShopPayload<ExtArgs>[]
     VendorProduct: Prisma.$VendorProductPayload<ExtArgs>[]
+    businessApplications: Prisma.$BusinessApplicationPayload<ExtArgs>[]
+    reviewedApplications: Prisma.$BusinessApplicationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1569,6 +2041,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     phone: string | null
     address: runtime.JsonValue | null
     cardDetails: runtime.JsonValue | null
+    paymentMethod: string | null
+    stripeCustomerId: string | null
     emailNotifications: boolean
     createdAt: Date
     updatedAt: Date
@@ -1973,6 +2447,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   Review<T extends Prisma.User$ReviewArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ReviewArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Shop<T extends Prisma.User$ShopArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ShopArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   VendorProduct<T extends Prisma.User$VendorProductArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$VendorProductArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VendorProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  businessApplications<T extends Prisma.User$businessApplicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$businessApplicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewedApplications<T extends Prisma.User$reviewedApplicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedApplicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2012,6 +2488,8 @@ export interface UserFieldRefs {
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly address: Prisma.FieldRef<"User", 'Json'>
   readonly cardDetails: Prisma.FieldRef<"User", 'Json'>
+  readonly paymentMethod: Prisma.FieldRef<"User", 'String'>
+  readonly stripeCustomerId: Prisma.FieldRef<"User", 'String'>
   readonly emailNotifications: Prisma.FieldRef<"User", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -2211,6 +2689,11 @@ export type UserFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Skip the first `n` Users.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Users.
+   */
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
@@ -2568,6 +3051,54 @@ export type User$VendorProductArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.VendorProductScalarFieldEnum | Prisma.VendorProductScalarFieldEnum[]
+}
+
+/**
+ * User.businessApplications
+ */
+export type User$businessApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BusinessApplication
+   */
+  select?: Prisma.BusinessApplicationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BusinessApplication
+   */
+  omit?: Prisma.BusinessApplicationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessApplicationInclude<ExtArgs> | null
+  where?: Prisma.BusinessApplicationWhereInput
+  orderBy?: Prisma.BusinessApplicationOrderByWithRelationInput | Prisma.BusinessApplicationOrderByWithRelationInput[]
+  cursor?: Prisma.BusinessApplicationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BusinessApplicationScalarFieldEnum | Prisma.BusinessApplicationScalarFieldEnum[]
+}
+
+/**
+ * User.reviewedApplications
+ */
+export type User$reviewedApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BusinessApplication
+   */
+  select?: Prisma.BusinessApplicationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BusinessApplication
+   */
+  omit?: Prisma.BusinessApplicationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessApplicationInclude<ExtArgs> | null
+  where?: Prisma.BusinessApplicationWhereInput
+  orderBy?: Prisma.BusinessApplicationOrderByWithRelationInput | Prisma.BusinessApplicationOrderByWithRelationInput[]
+  cursor?: Prisma.BusinessApplicationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BusinessApplicationScalarFieldEnum | Prisma.BusinessApplicationScalarFieldEnum[]
 }
 
 /**

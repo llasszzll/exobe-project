@@ -1,8 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import Link from "next/link";
 import { ArrowRight, Store, Percent, CreditCard, BarChart3, Shield, Package } from "lucide-react";
 
@@ -20,8 +17,8 @@ const SellPage = () => {
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button asChild size="lg" className="bg-exobe-red hover:bg-exobe-red/90 text-white px-8">
-            <Link href="/sign-up">
-              Create Your Store <ArrowRight className="ml-2 h-5 w-5" />
+            <Link href="/sell/register">
+              Register Your Business <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
@@ -51,58 +48,17 @@ const SellPage = () => {
         ))}
       </section>
 
-      <section className="bg-card border rounded-2xl p-8 md:p-12">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <h2 className="text-3xl font-bold">Ready to Get Started?</h2>
-            <p className="text-muted-foreground">
-              Fill in the form and our team will review your application within 24-48 hours.
-              Once approved, you can start listing products immediately.
-            </p>
-            <ul className="space-y-3">
-              {[
-                "Create your vendor profile",
-                "List unlimited products",
-                "Accept payments via Stripe & PayPal",
-                "Access analytics dashboard",
-                "24/7 vendor support",
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-2 text-sm">
-                  <div className="h-1.5 w-1.5 rounded-full bg-exobe-red" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Card>
-            <CardHeader>
-              <CardTitle>Apply to Sell</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="shopName">Shop Name</Label>
-                  <Input id="shopName" placeholder="Your brand name" required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="businessEmail">Business Email</Label>
-                  <Input id="businessEmail" type="email" placeholder="you@business.com" required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone Number</Label>
-                  <Input id="phone" type="tel" placeholder="+27 XX XXX XXXX" required />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="about">Tell us about your business</Label>
-                  <Textarea id="about" placeholder="What do you sell? How long have you been in business?" />
-                </div>
-                <Button type="submit" className="w-full bg-exobe-red hover:bg-exobe-red/90">
-                  Submit Application
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
+      <section className="bg-card border rounded-2xl p-8 md:p-12 text-center space-y-6">
+        <h2 className="text-3xl font-bold">Ready to Get Started?</h2>
+        <p className="text-muted-foreground max-w-2xl mx-auto">
+          Complete our comprehensive business registration form. Our team will review your application
+          within 24-48 hours. Once approved, you can start listing products immediately.
+        </p>
+        <Button asChild size="lg" className="bg-exobe-red hover:bg-exobe-red/90 text-white px-8">
+          <Link href="/sell/register">
+            Register Your Business <ArrowRight className="ml-2 h-5 w-5" />
+          </Link>
+        </Button>
       </section>
     </div>
   );
