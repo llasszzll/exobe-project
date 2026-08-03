@@ -139,7 +139,7 @@ const CreateProductPage = () => {
 
               {/* Image Preview */}
               {images.length > 0 && (
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {images.map((image, index) => (
                     <div key={index} className="relative">
                       <div className="aspect-square rounded-lg overflow-hidden bg-muted">
@@ -183,7 +183,7 @@ const CreateProductPage = () => {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="category">Category *</Label>
                 <Select value={formData.category} onValueChange={handleSelectChange}>
@@ -224,7 +224,7 @@ const CreateProductPage = () => {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="price">Price (ZAR) *</Label>
                 <Input
@@ -232,6 +232,7 @@ const CreateProductPage = () => {
                   name="price"
                   type="number"
                   step="0.01"
+                  min="0"
                   value={formData.price}
                   onChange={handleChange}
                   placeholder="0.00"
@@ -245,6 +246,7 @@ const CreateProductPage = () => {
                   name="discountPrice"
                   type="number"
                   step="0.01"
+                  min="0"
                   value={formData.discountPrice}
                   onChange={handleChange}
                   placeholder="0.00"
@@ -258,6 +260,7 @@ const CreateProductPage = () => {
                 id="stock"
                 name="stock"
                 type="number"
+                min="0"
                 value={formData.stock}
                 onChange={handleChange}
                 placeholder="0"

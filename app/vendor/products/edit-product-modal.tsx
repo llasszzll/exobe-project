@@ -29,6 +29,7 @@ import Image from "next/image";
 interface EditProductModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSaved?: (updated: any) => void;
   product: {
     id: string;
     name: string;
@@ -43,9 +44,9 @@ interface EditProductModalProps {
   };
 }
 
-export function EditProductModal({ open, onOpenChange, product }: EditProductModalProps) {
+export function EditProductModal({ open, onOpenChange, onSaved, product }: EditProductModalProps) {
   const [loading, setLoading] = useState(false);
-  const [images, setImages] = useState<string[]>(product.image ? [product.image] : []);
+  const [images, setImages] = useState<string[]>(product.images?.length ? product.images : (product.image ? [product.image] : []));
   const [formData, setFormData] = useState({
     name: product.name,
     description: product.description,
@@ -93,6 +94,21 @@ export function EditProductModal({ open, onOpenChange, product }: EditProductMod
 
     if (result.success) {
       toast.success(result.message);
+      // Notify parent to update the product list
+      if (onSaved) {
+        onSaved({
+          id: product.id,
+          name: formData.name,
+          description: formData.description,
+          category: formData.category,
+          brand: formData.brand || undefined,
+          price: Number(formData.price),
+          discountPrice: formData.discountPrice ? Number(formData.discountPrice) : undefined,
+          stock: Number(formData.stock),
+          images: images,
+          image: images[0] || "",
+        });
+      }
       onOpenChange(false);
     } else {
       toast.error(result.message);
@@ -144,7 +160,7 @@ export function EditProductModal({ open, onOpenChange, product }: EditProductMod
 
             {/* Image Preview */}
             {images.length > 0 && (
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {images.map((image, index) => (
                   <div key={index} className="relative">
                     <div className="aspect-square rounded-lg overflow-hidden bg-muted">
@@ -187,7 +203,7 @@ export function EditProductModal({ open, onOpenChange, product }: EditProductMod
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="edit-category">Category *</Label>
               <Select value={formData.category} onValueChange={handleSelectChange}>
@@ -226,7 +242,7 @@ export function EditProductModal({ open, onOpenChange, product }: EditProductMod
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="edit-price">Price (ZAR) *</Label>
               <Input
@@ -234,6 +250,7 @@ export function EditProductModal({ open, onOpenChange, product }: EditProductMod
                 name="price"
                 type="number"
                 step="0.01"
+                min="0"
                 value={formData.price}
                 onChange={handleChange}
                 required
@@ -246,6 +263,7 @@ export function EditProductModal({ open, onOpenChange, product }: EditProductMod
                 name="discountPrice"
                 type="number"
                 step="0.01"
+                min="0"
                 value={formData.discountPrice}
                 onChange={handleChange}
               />
@@ -258,6 +276,7 @@ export function EditProductModal({ open, onOpenChange, product }: EditProductMod
               id="edit-stock"
               name="stock"
               type="number"
+              min="0"
               value={formData.stock}
               onChange={handleChange}
               required

@@ -19,6 +19,18 @@ async function requireVendorSession() {
   return session;
 }
 
+// Public: increment view counter for a product listing (no auth required)
+export async function incrementListingView(listingId: string) {
+  try {
+    await prisma.vendorProduct.update({
+      where: { id: listingId },
+      data: { views: { increment: 1 } }
+    });
+  } catch {
+    // Silent failure — views are non-critical
+  }
+}
+
 export async function getVendorShop() {
   try {
     const session = await requireVendorSession();
@@ -86,8 +98,8 @@ export async function getVendorDashboardStats(): Promise<VendorDashboardStats | 
       FROM "VendorOrder"
       WHERE "shopId" = ${shopId}::uuid
         AND "createdAt" >= NOW() - INTERVAL '12 months'
-      GROUP BY to_char("createdAt", 'MM/YY')
-      ORDER BY "month" ASC
+      GROUP BY date_trunc('month', "createdAt")
+      ORDER BY date_trunc('month', "createdAt") ASC
     `;
 
     const salesData = salesDataRaw.map((entry) => ({
@@ -238,15 +250,27 @@ export async function updateVendorProfile(data: z.infer<typeof vendorProfileSche
     const shop = await prisma.shop.findUnique({ where: { ownerId: session.user.id } });
     if (!shop) throw new Error("Shop not found");
 
-    await prisma.shop.update({
-      where: { id: shop.id },
-      data: {
-        name: parsed.shopName,
-        description: parsed.shopDescription || null,
-        contactEmail: parsed.shopContactEmail || null,
-        contactPhone: parsed.shopContactPhone || null,
-        address: parsed.shopAddress || null,
-      },
+    // Update both shop and user information in a transaction
+    await prisma.$transaction(async (tx) => {
+      await (tx.shop as any).update({
+        where: { id: shop.id },
+        data: {
+          name: parsed.shopName,
+          description: parsed.shopDescription || null,
+          contactEmail: parsed.shopContactEmail || null,
+          contactPhone: parsed.shopContactPhone || null,
+          address: parsed.shopAddress || null,
+        },
+      });
+
+      // Update the owner's name and phone on the User record
+      await (tx.user as any).update({
+        where: { id: session.user.id },
+        data: {
+          name: parsed.name,
+          phone: parsed.phone || null,
+        },
+      });
     });
 
     revalidatePath("/vendor/profile");
@@ -264,13 +288,26 @@ export async function updateVendorOrderStatus(orderId: string, status: string) {
     const shop = await prisma.shop.findUnique({ where: { ownerId: session.user.id } });
     if (!shop) throw new Error("Shop not found");
 
+    // Verify the order belongs to this vendor's shop
+    const vendorOrder = await prisma.vendorOrder.findFirst({
+      where: { id: orderId }
+    });
+    if (!vendorOrder) throw new Error("Order not found");
+    if (vendorOrder.shopId !== shop.id) throw new Error("Not authorized to update this order");
+
+    // Validate status against allowed values
+    const allowedStatuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+    if (!allowedStatuses.includes(status)) {
+      throw new Error("Invalid order status");
+    }
+
     await prisma.vendorOrder.update({
       where: { id: orderId },
       data: { status },
     });
 
     revalidatePath("/vendor/orders");
-    return { success: true, message: `Order ${status}` };
+    return { success: true, message: `Order updated to ${status}` };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }

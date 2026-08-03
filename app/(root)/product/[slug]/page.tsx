@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { sampleData } from "@/db/sample-data";
 import { formatCurrency } from "@/lib/utils";
 import { getProductBySlug } from "@/lib/actions/product.actions";
+import { incrementListingView } from "@/lib/actions/vendor.actions";
 import AddToCart from "@/components/shared/product/add-to-cart";
 import Rating from "@/components/shared/product/rating";
 
@@ -18,7 +19,15 @@ const ProductDetailsPage = async (props: { params: Promise<{ slug: string }> }) 
   const id = dbProduct ? dbProduct.id : product.slug;
   const price = 'price' in product ? Number(product.price) : 0;
   const stock = 'stock' in product ? (product as any).stock : 0;
+  const listingId = 'listingId' in product ? (product as any).listingId : null;
   const images = 'images' in product ? product.images : [''];
+
+  // Increment view counter for the listing if it exists
+  if (listingId) {
+    incrementListingView(listingId).catch(() => {
+      // Silently ignore view-tracking errors
+    });
+  }
 
   return (
     <>
@@ -80,7 +89,7 @@ const ProductDetailsPage = async (props: { params: Promise<{ slug: string }> }) 
                   <AddToCart
                     item={{
                       productId: id,
-                      listingId: null,
+                      listingId: listingId,
                       name: product.name,
                       slug: product.slug,
                       price: price.toString(),

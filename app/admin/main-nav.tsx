@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import React from "react";
 
-const links = [
+export const links = [
   { title: "Dashboard", href: "/admin/overview" },
   { title: "Users", href: "/admin/users" },
   { title: "Vendors", href: "/admin/vendors" },

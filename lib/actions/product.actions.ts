@@ -21,19 +21,66 @@ export async function getLatestProducts() {
 }
 
 
-// GET SINGLE PROBUCT BY SLUG /product/slug/page.tsx
+// GET SINGLE PRODUCT BY SLUG /product/slug/page.tsx
+// Enriches with real pricing from the cheapest active VendorProduct listing
 export async function getProductBySlug(slug: string) {
-    return await prisma.product.findFirst({
+    const product = await prisma.product.findFirst({
         where: {slug: slug}
-    })
+    });
+
+    if (!product) return null;
+
+    // Fetch the cheapest active listing for this product
+    const listing = await prisma.vendorProduct.findFirst({
+        where: {
+            productId: product.id,
+            isActive: true,
+            stock: { gt: 0 }
+        },
+        orderBy: { price: 'asc' },
+        include: { shop: { select: { id: true, name: true, slug: true } } }
+    });
+
+    return {
+        ...product,
+        price: listing ? Number(listing.price) : 0,
+        stock: listing ? listing.stock : 0,
+        listingId: listing?.id ?? null,
+        shopName: listing?.shop.name ?? null,
+        shopSlug: listing?.shop.slug ?? null
+    };
 }
 
-// GET SINGLE PROBUCT BY ID
+// GET SINGLE PRODUCT BY ID
+// Enriches with real pricing from the cheapest active VendorProduct listing
 export async function getProductById(id: string) {
-    const data = await  prisma.product.findFirst({
+    const product = await prisma.product.findFirst({
         where: {id: id}
-    })
-    return convertToObject(data)
+    });
+
+    if (!product) return null;
+
+    // Fetch the cheapest active listing for this product
+    const listing = await prisma.vendorProduct.findFirst({
+        where: {
+            productId: product.id,
+            isActive: true,
+            stock: { gt: 0 }
+        },
+        orderBy: { price: 'asc' },
+        include: { shop: { select: { id: true, name: true, slug: true } } }
+    });
+
+    const enriched = {
+        ...product,
+        price: listing ? Number(listing.price) : 0,
+        stock: listing ? listing.stock : 0,
+        listingId: listing?.id ?? null,
+        shopName: listing?.shop.name ?? null,
+        shopSlug: listing?.shop.slug ?? null
+    };
+
+    return convertToObject(enriched);
 }
 
 // Get All Products

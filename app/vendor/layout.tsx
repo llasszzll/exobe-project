@@ -2,6 +2,8 @@ import { APP_NAME } from "@/lib/constants";
 import Link from "next/link";
 import Menu from "@/components/shared/header/menu";
 import VendorMainNav from "./main-nav";
+import DashboardMobileNav from "@/components/shared/dashboard-mobile-nav";
+import { links } from "./main-nav";
 
 export default function VendorLayout({
   children,
@@ -9,7 +11,8 @@ export default function VendorLayout({
   return (
     <div className="flex flex-col min-h-screen">
       <div className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-        <div className="flex items-center h-16 px-4 max-w-7xl mx-auto">
+        <div className="flex items-center h-16 px-4 max-w-7xl mx-auto gap-2">
+          <DashboardMobileNav title="Vendor Menu" links={links} />
           <Link href="/" className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-full bg-gradient-exobe flex-center">
               <span className="text-white font-bold text-sm">e</span>

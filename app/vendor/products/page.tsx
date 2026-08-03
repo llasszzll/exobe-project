@@ -2,12 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2, Package } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getVendorProducts, deleteVendorProduct, getVendorShop } from "@/lib/actions/vendor.actions";
-import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 import { EditProductModal } from "./edit-product-modal";
 import { ExternalLink } from "lucide-react";
@@ -76,12 +76,12 @@ const VendorProductsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">My Products</h1>
           <p className="text-muted-foreground">Manage your product listings</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           {shopSlug && (
             <Button asChild variant="outline">
               <a href={`/shop/${shopSlug}`} target="_blank" rel="noopener noreferrer">
@@ -107,49 +107,44 @@ const VendorProductsPage = () => {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-3">
           {products.map((product) => (
-            <Card key={product.id}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-4 flex-1 min-w-0">
-                    <div className="w-16 h-16 bg-muted rounded-lg shrink-0 flex items-center justify-center overflow-hidden">
+            <Card key={product.id} className="rounded-xl transition-colors hover:border-exobe-red/40">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="hidden sm:flex w-12 h-12 bg-muted rounded-lg shrink-0 items-center justify-center overflow-hidden">
                       {product.image ? (
                         <Image
                           src={product.image}
                           alt={product.name}
-                          width={64}
-                          height={64}
+                          width={48}
+                          height={48}
                           className="w-full h-full object-cover"
                           unoptimized={!product.image.startsWith("/")}
                         />
                       ) : (
-                        <span className="text-2xl text-muted-foreground/30">{product.name.charAt(0)}</span>
+                        <span className="text-sm text-muted-foreground/30 font-semibold">
+                          {product.name.charAt(0)}
+                        </span>
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold truncate">{product.name}</h3>
-                      <p className="text-sm text-muted-foreground line-clamp-1">
-                        {formatCurrency(product.price)}
-                        {product.stock > 0 ? ` · Stock: ${product.stock}` : " · Out of stock"}
-                        {product.sales > 0 && ` · ${product.sales} sold`}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        product.status === "active"
-                          ? "bg-green-500/10 text-green-600"
-                          : "bg-gray-500/10 text-gray-600"
-                      }`}
+                    <Badge
+                      variant={product.status === "active" ? "success" : "secondary"}
+                      className="uppercase tracking-wide font-mono text-[10px] px-2 py-0.5 shrink-0"
                     >
                       {product.status}
-                    </span>
+                    </Badge>
+                    <h3 className="font-semibold tracking-tight truncate text-base min-w-0 flex-1">
+                      {product.name}
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="h-9 w-9"
                       onClick={() => setEditingProduct(product)}
                       title="Edit product"
                     >
@@ -158,6 +153,7 @@ const VendorProductsPage = () => {
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="h-9 w-9"
                       onClick={() => handleDelete(product.id)}
                       disabled={deleting === product.id}
                       title="Delete product"
@@ -178,6 +174,9 @@ const VendorProductsPage = () => {
           onOpenChange={(open) => {
             if (!open) setEditingProduct(null);
           }}
+          onSaved={(updated) => {
+            setProducts(prev => prev.map(p => p.id === updated.id ? { ...p, ...updated } : p));
+          }}
           product={{
             id: editingProduct.id,
             name: editingProduct.name,
@@ -188,6 +187,7 @@ const VendorProductsPage = () => {
             discountPrice: editingProduct.discountPrice || undefined,
             stock: editingProduct.stock,
             image: editingProduct.image || undefined,
+            images: editingProduct.images || [],
           }}
         />
       )}

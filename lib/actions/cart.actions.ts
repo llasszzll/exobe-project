@@ -62,6 +62,17 @@ export async function addItemToCart(data: CartItem ) {
 
          const p = product as any;
 
+         // Determine available stock: check vendor listing first if listingId exists, else check Product.stock
+         let availableStock = p.stock;
+         if (item.listingId) {
+            const vendorProduct = await prisma.vendorProduct.findFirst({
+               where: { id: item.listingId }
+            });
+            if (vendorProduct) {
+               availableStock = vendorProduct.stock;
+            }
+         }
+
          if(!cart) {
             // Create New Card object
             const newCart = insertCartSchema.parse({
@@ -86,16 +97,16 @@ export async function addItemToCart(data: CartItem ) {
             }
         } else {
             // Check if the item is ALREADY in the cart
-            const existItem = (cart.items as CartItem[]).find((x) => x.productId === item.productId);
-            
+            const existItem = (cart.items as CartItem[]).find((x) => x.productId === item.productId && x.listingId === item.listingId);
+
             if(existItem) {
                 // Check if stock is available
-                if(p.stock < existItem.qty + 1) {
+                if(availableStock < existItem.qty + 1) {
                     throw new Error('Not Enough Stock');
                 }
 
                 // Increase the quantity
-            (cart.items as CartItem[]).find((x) => x.productId === item.productId)!.qty = existItem.qty + 1;
+            (cart.items as CartItem[]).find((x) => x.productId === item.productId && x.listingId === item.listingId)!.qty = existItem.qty + 1;
 
 
 
@@ -103,10 +114,10 @@ export async function addItemToCart(data: CartItem ) {
                 // If Item does not exist in cart
 
                 // Check Stock
-                if (p.stock < 1) throw new Error('Not Enough Stock');
+                if (availableStock < 1) throw new Error('Not Enough Stock');
                 // Add item to the cart.items
                 cart.items.push(item);
-                
+
             }
             // Save to Database
             await prisma.cart.update({

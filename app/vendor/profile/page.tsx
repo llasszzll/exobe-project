@@ -11,10 +11,21 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getVendorShop, updateVendorProfile } from "@/lib/actions/vendor.actions";
 
+interface VendorShop {
+  id: string;
+  name: string;
+  description: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  address: string | null;
+  owner?: { name: string; email: string };
+  createdAt?: Date;
+}
+
 const VendorProfilePage = () => {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
-  const [shop, setShop] = useState<any>(null);
+  const [shop, setShop] = useState<VendorShop | null>(null);
 
   useEffect(() => {
     const load = async () => {

@@ -375,7 +375,7 @@ export async function confirmStripeOrderPaid({
     }
 }
 
-// Internal: mark an order paid + decrement stock + send receipt.
+// Internal: mark an order paid + decrement stock + create VendorOrders + send receipt.
 // NOT exported as a server action so it can't be invoked directly by clients
 // to mark arbitrary orders paid without payment. Callers must authorize first.
 async function markOrderPaid({
@@ -385,61 +385,129 @@ async function markOrderPaid({
     orderId: string;
     paymentResult?: PaymentResult
 }) {
-    // Get Order from Database
-        const order = await prisma.order.findFirst({
-            where: {
-                id: orderId
-            },
-            include: {
-                orderitems: true
+    // Get Order from Database with all items and listing details
+    const order = await prisma.order.findFirst({
+        where: {
+            id: orderId
+        },
+        include: {
+            orderitems: {
+                include: {
+                    product: true
+                }
             }
-        })
-        if(!order) throw new Error('Order not found');
+        }
+    })
+    if(!order) throw new Error('Order not found');
 
-        if(order.isPaid) throw new Error('Order already Paid');
+    if(order.isPaid) throw new Error('Order already Paid');
 
-        // THE TRANSACTION to UPDATE ORDER and account for PRODUCT STOCK in SHOP
-        await prisma.$transaction(async(tx) => {
-            // Iterate over products and update the stock
-            for(const item of order.orderitems) {
-                await (tx.product as any).update({
-                    where: {id: item.productId},
-                    data: {
-                        stock: {increment: -item.qty},
-                    }
-                })
+    // Group items by listing to create vendor orders
+    const itemsByShop = new Map<string, typeof order.orderitems>();
+    const listingToShop = new Map<string, string>();
+
+    // Pre-fetch vendor product listings to get shop IDs
+    for (const item of order.orderitems) {
+        if (item.listingId) {
+            const vendorProduct = await prisma.vendorProduct.findFirst({
+                where: { id: item.listingId },
+                include: { shop: true }
+            });
+            if (vendorProduct) {
+                listingToShop.set(item.listingId, vendorProduct.shopId);
+                if (!itemsByShop.has(vendorProduct.shopId)) {
+                    itemsByShop.set(vendorProduct.shopId, []);
+                }
+                itemsByShop.get(vendorProduct.shopId)!.push(item);
             }
-            // Under the LOOP
-            // Set the Order to PAID
-            await tx.order.update({
-                where: {id: orderId},
+        }
+    }
+
+    // THE TRANSACTION to UPDATE ORDER, CREATE VENDOR ORDERS, DECREMENT STOCK, and INCREMENT SALES
+    await prisma.$transaction(async(tx) => {
+        // Iterate over products and update the stock
+        for(const item of order.orderitems) {
+            await (tx.product as any).update({
+                where: {id: item.productId},
                 data: {
-                    isPaid: true,
-                    paidAt: new Date(),
-                    paymentResult
+                    stock: {increment: -item.qty},
                 }
             })
+        }
 
-        })
+        // Create VendorOrders and VendorOrderItems for each shop, and increment sales
+        for (const [shopId, items] of itemsByShop) {
+            // Fetch shop to calculate commission
+            const shop = await (tx.shop as any).findUnique({ where: { id: shopId } });
+            if (!shop) continue;
 
-        // Get UPDATED ORDER after the TRANSACTION
-        const updatedOrder = await prisma.order.findFirst({
+            // Calculate subtotal for this shop's items
+            const subTotal = Number(items.reduce((sum, item) => sum + (Number(item.price) * item.qty), 0));
+            const commission = subTotal * (Number(shop.commissionRate) / 100);
+            const total = subTotal - commission;
+
+            // Create VendorOrder
+            const vendorOrder = await (tx.vendorOrder as any).create({
+                data: {
+                    orderId,
+                    shopId,
+                    subTotal: new Prisma.Decimal(subTotal.toString()),
+                    commission: new Prisma.Decimal(commission.toString()),
+                    total: new Prisma.Decimal(total.toString()),
+                    status: 'pending',
+                }
+            });
+
+            // Create VendorOrderItems and increment sales for each listing
+            for (const item of items) {
+                if (item.listingId) {
+                    await (tx.vendorOrderItem as any).create({
+                        data: {
+                            vendorOrderId: vendorOrder.id,
+                            vendorProductId: item.listingId,
+                            qty: item.qty,
+                            price: new Prisma.Decimal(item.price.toString()),
+                        }
+                    });
+
+                    // Increment sales counter on the listing
+                    await (tx.vendorProduct as any).update({
+                        where: { id: item.listingId },
+                        data: { sales: { increment: item.qty } }
+                    });
+                }
+            }
+        }
+
+        // Set the Order to PAID
+        await tx.order.update({
             where: {id: orderId},
-            include: {
-                orderitems: true,
-                user: {select: {name: true, email:true }}
+            data: {
+                isPaid: true,
+                paidAt: new Date(),
+                paymentResult
             }
         })
+    })
 
-        if(!updatedOrder) throw new Error('Order Not Found');
+    // Get UPDATED ORDER after the TRANSACTION
+    const updatedOrder = await prisma.order.findFirst({
+        where: {id: orderId},
+        include: {
+            orderitems: true,
+            user: {select: {name: true, email:true }}
+        }
+    })
 
-        sendPurchaseReceipt({
-            order: {
-                ...updatedOrder,
-                shippingAddress: updatedOrder.shippingAddress as ShippingAddress,
-                paymentResult: updatedOrder.paymentResult as PaymentResult,
-            }
-        })
+    if(!updatedOrder) throw new Error('Order Not Found');
+
+    sendPurchaseReceipt({
+        order: {
+            ...updatedOrder,
+            shippingAddress: updatedOrder.shippingAddress as ShippingAddress,
+            paymentResult: updatedOrder.paymentResult as PaymentResult,
+        }
+    })
 
 }
 
