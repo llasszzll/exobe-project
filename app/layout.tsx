@@ -3,6 +3,7 @@ import { Inter, Bricolage_Grotesque, IBM_Plex_Sans, IBM_Plex_Mono } from "next/f
 import { APP_DESCRIPTION, APP_NAME, SERVER_URL } from '@/lib/constants';
 import { ThemeProvider } from "next-themes";
 import { Toaster } from '@/components/ui/sonner';
+import { Analytics } from '@vercel/analytics/next';
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -51,6 +52,7 @@ export default function RootLayout({
           {children}
         </ThemeProvider>
         <Toaster position="top-right" richColors />
+        <Analytics />
       </body>
     </html>
   );
